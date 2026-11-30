@@ -1,0 +1,39 @@
+
+name: Build NEW VISION APK
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+
+      - name: Extract project ZIP
+        run: |
+          unzip -q NEWVISION_Access_Monitor_Source.zip -d source
+
+      - name: Build APK
+        run: |
+          cd source/newvision_access_monitor
+          gradle assembleDebug
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: NEW-VISION-Access-Monitor-APK
+          path: source/newvision_access_monitor/app/build/outputs/apk/debug/app-debug.apk
